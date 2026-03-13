@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Color Guess</title>
+
+<style>
+body{
+font-family:Arial;
+background:#111;
+color:white;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+height:100vh;
+margin:0;
+}
+
+#game{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+grid-template-rows:repeat(4,1fr);
+gap:8px;
+width:90vmin;
+height:90vmin;
+max-width:420px;
+max-height:420px;
+}
+
+.tile{
+border-radius:10px;
+cursor:pointer;
+}
+
+#top{
+margin-bottom:10px;
+text-align:center;
+}
+
+#stars{
+font-size:20px;
+}
+
+#panel{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.9);
+display:none;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+}
+
+button{
+padding:10px 20px;
+margin:10px;
+font-size:18px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div id="top">
+<div>Level: <span id="level">1</span></div>
+<div id="stars">☆☆☆☆☆</div>
+</div>
+
+<div id="game"></div>
+
+<div id="panel">
+<h1>Game Over</h1>
+<p>Richtige: <span id="score"></span></p>
+<p>Highscore: <span id="high"></span></p>
+<button onclick="restart()">Neustarten</button>
+</div>
+
+<script>
+
+let level=1
+let score=0
+let high=localStorage.getItem("colorHigh")||0
+let target
+const game=document.getElementById("game")
+
+function randomColor(){
+let r=Math.floor(Math.random()*200)+30
+let g=Math.floor(Math.random()*200)+30
+let b=Math.floor(Math.random()*200)+30
+return [r,g,b]
+}
+
+function startLevel(){
+
+document.getElementById("level").textContent=level
+
+game.innerHTML=""
+
+let base=randomColor()
+
+let diff
+
+if(level<=10){
+diff=30-(level*2)
+}else{
+diff=4
+}
+
+target=Math.floor(Math.random()*16)
+
+for(let i=0;i<16;i++){
+
+let tile=document.createElement("div")
+tile.className="tile"
+
+let color=[...base]
+
+if(i===target){
+color[0]+=diff
+color[1]+=diff
+color[2]+=diff
+}
+
+tile.style.background=`rgb(${color[0]},${color[1]},${color[2]})`
+
+tile.onclick=()=>{
+if(i===target){
+
+score++
+level++
+
+updateStars()
+
+startLevel()
+
+}else{
+gameOver()
+}
+}
+
+game.appendChild(tile)
+}
+
+}
+
+function updateStars(){
+
+let stars=Math.min(Math.floor(level/2),5)
+
+let text=""
+
+for(let i=0;i<5;i++){
+text+= i<stars ? "★" : "☆"
+}
+
+document.getElementById("stars").textContent=text
+
+}
+
+function gameOver(){
+
+if(score>high){
+high=score
+localStorage.setItem("colorHigh",high)
+}
+
+document.getElementById("score").textContent=score
+document.getElementById("high").textContent=high
+
+document.getElementById("panel").style.display="flex"
+
+}
+
+function restart(){
+
+level=1
+score=0
+
+document.getElementById("panel").style.display="none"
+
+updateStars()
+startLevel()
+
+}
+
+updateStars()
+startLevel()
+
+</script>
+
+</body>
+</html>
